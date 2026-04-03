@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft Bedrock Server</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(76,175,80,0.3)} 50%{box-shadow:0 0 40px rgba(76,175,80,0.6)} }
+    @keyframes fade-up { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes shimmer { 0%{background-position:-200% center} 100%{background-position:200% center} }
+    @keyframes pixel-rain {
+      0% { transform: translateY(-10px); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(100%); opacity: 0; }
+    }
+    .float { animation: float 3s ease-in-out infinite; }
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .fade-up { animation: fade-up 0.8s ease-out both; }
+    .fade-up-2 { animation: fade-up 0.8s ease-out 0.15s both; }
+    .fade-up-3 { animation: fade-up 0.8s ease-out 0.3s both; }
+    .fade-up-4 { animation: fade-up 0.8s ease-out 0.45s both; }
+    .fade-up-5 { animation: fade-up 0.8s ease-out 0.6s both; }
+    .shimmer-text {
+      background: linear-gradient(90deg, #4CAF50, #81C784, #A5D6A7, #81C784, #4CAF50);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s linear infinite;
+    }
+    .pixel-particle {
+      position: absolute;
+      width: 4px; height: 4px;
+      background: rgba(76,175,80,0.4);
+      animation: pixel-rain linear infinite;
+    }
+    .copy-toast {
+      transition: all 0.3s ease;
+      opacity: 0; transform: translateY(8px);
+    }
+    .copy-toast.show {
+      opacity: 1; transform: translateY(0);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full overflow-auto relative" style="background:#111a0f; font-family:'Nunito',sans-serif;"><!-- Pixel particles background -->
+   <div id="particles" class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true"></div><!-- Main content -->
+   <div class="relative z-10 flex flex-col items-center justify-center min-h-full px-4 py-12"><!-- Server badge -->
+    <div class="fade-up mb-3"><span id="badge-online" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase" style="background:rgba(76,175,80,0.15); color:#81C784; border:1px solid rgba(76,175,80,0.3);"> <span class="w-2 h-2 rounded-full pulse-glow" style="background:#4CAF50;"></span> Online 24h </span>
+    </div><!-- Sword icon -->
+    <div class="fade-up-2 float mb-4 text-6xl">
+     ⚔️
+    </div><!-- Title -->
+    <h1 id="title" class="fade-up-2 text-center font-black text-4xl md:text-6xl mb-3 shimmer-text" style="font-family:'Cinzel',serif;">Semi-Anarquia</h1><!-- Description -->
+    <p id="description" class="fade-up-3 text-center text-base md:text-lg max-w-md mb-10" style="color:#8a9a7e;">Servidor Minecraft Bedrock 24 Horas — Sem regras, apenas sobrevivência. Entre se tiver coragem.</p><!-- Connection card -->
+    <div class="fade-up-4 w-full max-w-sm rounded-2xl p-6 mb-8" style="background:rgba(30,42,25,0.8); border:1px solid rgba(76,175,80,0.2); backdrop-filter:blur(10px);">
+     <p class="text-xs font-bold uppercase tracking-widest mb-4" style="color:#6b8a5e;">Como Conectar</p><!-- IP -->
+     <div class="mb-3"><label class="block text-xs mb-1 font-semibold" style="color:#5a7a4e;">IP / Endereço</label>
+      <div class="flex items-center gap-2 rounded-lg px-4 py-3 cursor-pointer group" style="background:rgba(17,26,15,0.9); border:1px solid rgba(76,175,80,0.15);" onclick="copyText('ip')"><i data-lucide="globe" style="width:16px;height:16px;color:#4CAF50;"></i> <span id="ip-text" class="flex-1 font-mono font-bold text-sm" style="color:#c8e6c9;">144.217.64.5</span> <i data-lucide="copy" style="width:14px;height:14px;color:#5a7a4e;" class="group-hover:scale-110 transition-transform"></i>
+      </div>
+     </div><!-- Port -->
+     <div class="mb-4"><label class="block text-xs mb-1 font-semibold" style="color:#5a7a4e;">Porta</label>
+      <div class="flex items-center gap-2 rounded-lg px-4 py-3 cursor-pointer group" style="background:rgba(17,26,15,0.9); border:1px solid rgba(76,175,80,0.15);" onclick="copyText('port')"><i data-lucide="hash" style="width:16px;height:16px;color:#4CAF50;"></i> <span id="port-text" class="flex-1 font-mono font-bold text-sm" style="color:#c8e6c9;">5233</span> <i data-lucide="copy" style="width:14px;height:14px;color:#5a7a4e;" class="group-hover:scale-110 transition-transform"></i>
+      </div>
+     </div><!-- Copy feedback -->
+     <div id="copy-toast" class="copy-toast text-center text-xs font-bold py-2 rounded-lg mb-3" style="background:rgba(76,175,80,0.15); color:#81C784;">
+      ✅ Copiado!
+     </div><!-- Edition badge -->
+     <div class="flex items-center justify-center gap-2 rounded-lg py-2" style="background:rgba(76,175,80,0.08);"><span class="text-lg">🪨</span> <span class="text-xs font-bold uppercase tracking-wider" style="color:#6b8a5e;">Bedrock Edition</span>
+     </div>
+    </div><!-- Features -->
+    <div class="fade-up-5 grid grid-cols-2 md:grid-cols-4 gap-3 w-full max-w-lg mb-10">
+     <div class="flex flex-col items-center gap-2 rounded-xl p-4" style="background:rgba(30,42,25,0.5); border:1px solid rgba(76,175,80,0.1);"><span class="text-2xl">🔥</span> <span class="text-xs font-bold text-center" style="color:#8a9a7e;">PvP Livre</span>
+     </div>
+     <div class="flex flex-col items-center gap-2 rounded-xl p-4" style="background:rgba(30,42,25,0.5); border:1px solid rgba(76,175,80,0.1);"><span class="text-2xl">🌐</span> <span class="text-xs font-bold text-center" style="color:#8a9a7e;">24 Horas</span>
+     </div>
+     <div class="flex flex-col items-center gap-2 rounded-xl p-4" style="background:rgba(30,42,25,0.5); border:1px solid rgba(76,175,80,0.1);"><span class="text-2xl">⚡</span> <span class="text-xs font-bold text-center" style="color:#8a9a7e;">Sem Lag</span>
+     </div>
+     <div class="flex flex-col items-center gap-2 rounded-xl p-4" style="background:rgba(30,42,25,0.5); border:1px solid rgba(76,175,80,0.1);"><span class="text-2xl">💀</span> <span class="text-xs font-bold text-center" style="color:#8a9a7e;">Semi-Anarquia</span>
+     </div>
+    </div><!-- Footer -->
+    <p class="fade-up-5 text-xs" style="color:#4a5a3e;">Toque no IP ou Porta para copiar • Boa sorte, jogador.</p>
+   </div>
+  </div>
+  <script>
+  // Particles
+  const pc = document.getElementById('particles');
+  for(let i=0;i<20;i++){
+    const p = document.createElement('div');
+    p.className = 'pixel-particle';
+    p.style.left = Math.random()*100+'%';
+    p.style.animationDuration = (4+Math.random()*6)+'s';
+    p.style.animationDelay = Math.random()*5+'s';
+    pc.appendChild(p);
+  }
+
+  // Copy
+  let toastTimer;
+  function copyText(type){
+    const t = type==='ip' ? document.getElementById('ip-text').textContent : document.getElementById('port-text').textContent;
+    navigator.clipboard.writeText(t.trim()).catch(()=>{});
+    const toast = document.getElementById('copy-toast');
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toast.classList.remove('show'),1500);
+  }
+
+  // Lucide
+  lucide.createIcons();
+
+  // Element SDK
+  const defaultConfig = {
+    server_name: 'Semi-Anarquia',
+    server_description: 'Servidor Minecraft Bedrock 24 Horas — Sem regras, apenas sobrevivência. Entre se tiver coragem.',
+    server_ip: '144.217.64.5',
+    server_port: '5233',
+    background_color: '#111a0f',
+    surface_color: '#1e2a19',
+    text_color: '#c8e6c9',
+    primary_action: '#4CAF50',
+    secondary_action: '#6b8a5e',
+    font_family: 'Nunito',
+    font_size: 16
+  };
+
+  function applyConfig(c) {
+    document.getElementById('title').textContent = c.server_name || defaultConfig.server_name;
+    document.getElementById('description').textContent = c.server_description || defaultConfig.server_description;
+    document.getElementById('ip-text').textContent = c.server_ip || defaultConfig.server_ip;
+    document.getElementById('port-text').textContent = c.server_port || defaultConfig.server_port;
+
+    const bg = c.background_color || defaultConfig.background_color;
+    const surface = c.surface_color || defaultConfig.surface_color;
+    const text = c.text_color || defaultConfig.text_color;
+    const primary = c.primary_action || defaultConfig.primary_action;
+    const secondary = c.secondary_action || defaultConfig.secondary_action;
+    const font = c.font_family || defaultConfig.font_family;
+    const size = c.font_size || defaultConfig.font_size;
+
+    const app = document.getElementById('app');
+    app.style.background = bg;
+    app.style.fontFamily = `${font}, Nunito, sans-serif`;
+
+    document.getElementById('title').style.fontSize = `${size*2.5}px`;
+    document.getElementById('description').style.fontSize = `${size}px`;
+    document.getElementById('description').style.color = secondary;
+    document.getElementById('ip-text').style.color = text;
+    document.getElementById('port-text').style.color = text;
+  }
+
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => applyConfig(config),
+    mapToCapabilities: (config) => ({
+      recolorables: [
+        { get:()=>config.background_color||defaultConfig.background_color, set:(v)=>{config.background_color=v;window.elementSdk.setConfig({background_color:v})} },
+        { get:()=>config.surface_color||defaultConfig.surface_color, set:(v)=>{config.surface_color=v;window.elementSdk.setConfig({surface_color:v})} },
+        { get:()=>config.text_color||defaultConfig.text_color, set:(v)=>{config.text_color=v;window.elementSdk.setConfig({text_color:v})} },
+        { get:()=>config.primary_action||defaultConfig.primary_action, set:(v)=>{config.primary_action=v;window.elementSdk.setConfig({primary_action:v})} },
+        { get:()=>config.secondary_action||defaultConfig.secondary_action, set:(v)=>{config.secondary_action=v;window.elementSdk.setConfig({secondary_action:v})} }
+      ],
+      borderables: [],
+      fontEditable: { get:()=>config.font_family||defaultConfig.font_family, set:(v)=>{config.font_family=v;window.elementSdk.setConfig({font_family:v})} },
+      fontSizeable: { get:()=>config.font_size||defaultConfig.font_size, set:(v)=>{config.font_size=v;window.elementSdk.setConfig({font_size:v})} }
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ['server_name', config.server_name || defaultConfig.server_name],
+      ['server_description', config.server_description || defaultConfig.server_description],
+      ['server_ip', config.server_ip || defaultConfig.server_ip],
+      ['server_port', config.server_port || defaultConfig.server_port]
+    ])
+  });
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e68b43250ebe3d6',t:'MTc3NTIyNTkyMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
